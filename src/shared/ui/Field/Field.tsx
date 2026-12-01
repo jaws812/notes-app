@@ -10,7 +10,7 @@ interface FieldProps {
   cols?: number;
   maxLength?: number;
   value: string;
-  error: string;
+  error?: string;
   onInput: InputEventHandler<HTMLInputElement | HTMLTextAreaElement>;
   ref?: Ref<HTMLInputElement | HTMLTextAreaElement>;
 }
