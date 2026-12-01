@@ -1,10 +1,12 @@
-import {useContext} from "react";
 import AddNoteForm from "@/features/add-note";
 import SearchNoteFrom from "@/features/search-notes";
 import FilterNotes from "@/features/filter-notes";
 import ShowNotification from "@/features/show-notification";
 import NoteInfo from "@/features/stats";
-import {NoteList, NotesActionsContext, NotesDataContext} from "@/entities/note";
+import {
+  NoteList,
+  useNotesActions, useNotesData
+} from "@/entities/note";
 import Button from "@/shared/ui/Button";
 import css from './Note.module.scss'
 
@@ -14,14 +16,14 @@ const Note = () => {
     setSortOnPriority,
     firstIncompleteNoteRef,
     loadNotes,
-  } = useContext(NotesActionsContext)
+  } = useNotesActions()
 
   const {
     sortOnPriority,
     firstIncompleteNoteId,
     loadError,
     isLoading,
-  } = useContext(NotesDataContext)
+  } = useNotesData()
 
   if (isLoading) {
     return (<div>Идет загрузка страницы...</div>)
