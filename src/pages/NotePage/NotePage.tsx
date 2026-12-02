@@ -1,5 +1,10 @@
 import {useEffect, useState} from "react";
-import {notesAPI} from "@/entities/note";
+import {
+  type NewNote,
+  type Note,
+  type NotePriority,
+  notesAPI
+} from "@/entities/note";
 import RouterLink from "@/shared/ui/RouterLink";
 import Button from "@/shared/ui/Button";
 import EditNoteForm from "@/features/edit-note";
@@ -7,29 +12,35 @@ import useNotification from "@/shared/utils/useNotification";
 import css from "./NotePage.module.scss";
 import Notification from "@/shared/ui/Notification";
 
-const textMessages = {
+const textMessages: Record<'edit-error', string> = {
   'edit-error': 'Не удалось отредактировать заметку, проблемы с сервером.',
 }
 
-const priorityLabels = {
+const priorityLabels: Record<NotePriority, string> = {
   low: 'Низкий',
   normal: 'Нормальный',
   high: 'Высокий',
 }
 
-const NotePage = (props) => {
+interface NotePageProps {
+  params: {
+    id: string;
+  };
+}
+
+const NotePage = (props: NotePageProps) => {
   const {params} = props
   const noteId = params.id
 
-  const [note, setNote] = useState(null)
+  const [note, setNote] = useState<Note | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [hasError, setHasError] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
-  const [draft, setDraft] = useState({
+  const [draft, setDraft] = useState<NewNote>({
     title: '',
     content: '',
     isDone: false,
-    priority: '',
+    priority: 'normal',
   })
 
   const {
@@ -67,15 +78,17 @@ const NotePage = (props) => {
         title: '',
         content: '',
         isDone: false,
-        priority: '',
+        priority: 'normal',
       })
     } else {
-      setDraft({
-        title: note.title,
-        content: note.content,
-        isDone: note.isDone,
-        priority: note.priority,
-      })
+      if (note) {
+        setDraft({
+          title: note.title,
+          content: note.content,
+          isDone: note.isDone,
+          priority: note.priority,
+        })
+      }
     }
     setIsEditing(!isEditing)
   }
@@ -94,20 +107,22 @@ const NotePage = (props) => {
     const isEditNoteContentEmpty = clearEditNoteContent.length === 0
 
     if (!isEditNoteTitleEmpty && !isEditNoteContentEmpty) {
-      notesAPI.edit(note.id, editNote)
-        .then((editedNote) => {
-          setNote(editedNote)
-          setIsEditing(false)
-        })
-        .catch(() => {
-          showNotification('edit-error')
-        })
+      if (note) {
+        notesAPI.edit(note.id, editNote)
+          .then((editedNote) => {
+            setNote(editedNote)
+            setIsEditing(false)
+          })
+          .catch(() => {
+            showNotification('edit-error')
+          })
+      }
     }
   }
 
   return (
     <div className={css.notePage}>
-      {!isEditing && (
+      {!isEditing && note !== null && (
         <>
           <h1 className={css.title}>{note.title}</h1>
           <div>{note.content}</div>
@@ -133,7 +148,7 @@ const NotePage = (props) => {
         to={`/`}
       >Вернуться к списку заметок</RouterLink>
       <div role="status">
-        {notificationType !== null &&
+        {notificationType === 'edit-error' &&
           <Notification
             text={textMessages[notificationType]}
             isErrorMessage={true}
