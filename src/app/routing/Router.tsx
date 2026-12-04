@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
+import type {RouteParams, RouterProps} from "@/app/routing/types";
 
-const matchPath = (path, route) => {
+const matchPath = (path: string, route: string): RouteParams | null => {
   const pathParts = path.split('/')
   const routePaths = route.split('/')
 
@@ -8,7 +9,7 @@ const matchPath = (path, route) => {
     return null
   }
 
-  const params = {}
+  const params: RouteParams = {}
 
   for (let i = 0; i < routePaths.length; i++) {
     if (routePaths[i].startsWith(':')) {
@@ -24,11 +25,9 @@ const matchPath = (path, route) => {
 }
 
 export const useRoute = () => {
-  // Храним в состоянии текущий путь
   const [path, setPath] = useState(window.location.pathname)
 
   useEffect(() => {
-    // Вешаем обработчик события popstate на объект window
     const onLocationChange = () => {
       setPath(window.location.pathname)
     }
@@ -43,11 +42,8 @@ export const useRoute = () => {
   return path
 }
 
-const Router = (props) => {
-  // routes - объект с путями, в этом объекте будут пути с соответствующими им
-  // компонентами страниц
+const Router = (props: RouterProps) => {
   const {routes} = props
-  // получаем актуальный путь
   const path = useRoute()
 
   for (const route in routes) {
@@ -62,7 +58,7 @@ const Router = (props) => {
 
   const NotFound = routes['*']
 
-  return <NotFound />
+  return NotFound ? <NotFound params={{}} /> : null
 }
 
 export default Router
